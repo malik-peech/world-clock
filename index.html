@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Horloge Paris & Bangalore</title>
+<title>Horloge Paris, New York & Bangalore</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -43,6 +43,7 @@
   }
   .clock-card:hover { transform: translateY(-4px); }
   .clock-card.paris { border-top: 3px solid #ff6b6b; }
+  .clock-card.newyork { border-top: 3px solid #feca57; }
   .clock-card.bangalore { border-top: 3px solid #48dbfb; }
   .city-flag { font-size: 2.4rem; }
   .city-name { font-size: 1.1rem; margin: .5rem 0; opacity: .85; }
@@ -74,7 +75,7 @@
 </head>
 <body>
 
-<h1>Heure live &mdash; Paris &amp; Bangalore</h1>
+<h1>Heure live &mdash; Paris, New York &amp; Bangalore</h1>
 
 <div class="clocks">
   <div class="clock-card paris">
@@ -83,6 +84,13 @@
     <div class="time" id="time-paris">--:--:--</div>
     <div class="date" id="date-paris"></div>
     <div class="diff">UTC+1 / UTC+2 (été)</div>
+  </div>
+  <div class="clock-card newyork">
+    <div class="city-flag">🇺🇸</div>
+    <div class="city-name">New York, États-Unis</div>
+    <div class="time" id="time-nyc">--:--:--</div>
+    <div class="date" id="date-nyc"></div>
+    <div class="diff">UTC-5 / UTC-4 (été)</div>
   </div>
   <div class="clock-card bangalore">
     <div class="city-flag">🇮🇳</div>
@@ -106,9 +114,12 @@
 
   function tick() {
     const p = fmt('Europe/Paris');
+    const n = fmt('America/New_York');
     const b = fmt('Asia/Kolkata');
     document.getElementById('time-paris').textContent = p.time;
     document.getElementById('date-paris').textContent = p.date;
+    document.getElementById('time-nyc').textContent = n.time;
+    document.getElementById('date-nyc').textContent = n.date;
     document.getElementById('time-blr').textContent = b.time;
     document.getElementById('date-blr').textContent = b.date;
   }
@@ -116,20 +127,24 @@
   setInterval(tick, 1000);
 
   // Map
-  const map = L.map('map', { scrollWheelZoom: false }).setView([30, 50], 3);
+  const map = L.map('map', { scrollWheelZoom: false }).setView([30, 10], 2);
   L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
     attribution: '&copy; OpenStreetMap &copy; CARTO',
     maxZoom: 18
   }).addTo(map);
 
   const parisIcon = L.divIcon({ className:'', html:'<div style="font-size:28px;filter:drop-shadow(0 2px 4px #000)">🗼</div>', iconSize:[28,28], iconAnchor:[14,28] });
+  const nycIcon   = L.divIcon({ className:'', html:'<div style="font-size:28px;filter:drop-shadow(0 2px 4px #000)">🗽</div>', iconSize:[28,28], iconAnchor:[14,28] });
   const blrIcon   = L.divIcon({ className:'', html:'<div style="font-size:28px;filter:drop-shadow(0 2px 4px #000)">🏛️</div>', iconSize:[28,28], iconAnchor:[14,28] });
 
   L.marker([48.8566, 2.3522], { icon: parisIcon }).addTo(map).bindPopup('<b>Paris</b>');
+  L.marker([40.7128, -74.0060], { icon: nycIcon }).addTo(map).bindPopup('<b>New York</b>');
   L.marker([12.9716, 77.5946], { icon: blrIcon }).addTo(map).bindPopup('<b>Bangalore</b>');
 
-  // Line between cities
+  // Lines between cities
+  L.polyline([[48.8566, 2.3522],[40.7128, -74.0060]], { color:'#feca57', weight:2, dashArray:'8 6', opacity:.6 }).addTo(map);
   L.polyline([[48.8566, 2.3522],[12.9716, 77.5946]], { color:'#feca57', weight:2, dashArray:'8 6', opacity:.6 }).addTo(map);
+  L.polyline([[40.7128, -74.0060],[12.9716, 77.5946]], { color:'#feca57', weight:2, dashArray:'8 6', opacity:.6 }).addTo(map);
 </script>
 </body>
 </html>
