@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Horloge Paris & Bangalore</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem;
+  }
+  h1 {
+    font-size: 1.8rem;
+    margin-bottom: 2rem;
+    text-align: center;
+    background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .clocks {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 2rem;
+  }
+  .clock-card {
+    background: rgba(255,255,255,0.07);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 1.2rem;
+    padding: 2rem 2.5rem;
+    text-align: center;
+    min-width: 260px;
+    transition: transform .2s;
+  }
+  .clock-card:hover { transform: translateY(-4px); }
+  .clock-card.paris { border-top: 3px solid #ff6b6b; }
+  .clock-card.bangalore { border-top: 3px solid #48dbfb; }
+  .city-flag { font-size: 2.4rem; }
+  .city-name { font-size: 1.1rem; margin: .5rem 0; opacity: .85; }
+  .time {
+    font-size: 3rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 2px;
+  }
+  .date { font-size: .9rem; opacity: .6; margin-top: .4rem; }
+  .diff { font-size: .8rem; opacity: .5; margin-top: .6rem; }
+
+  #map {
+    width: min(900px, 95vw);
+    height: 420px;
+    border-radius: 1rem;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .leaflet-control-attribution { font-size: 10px !important; }
+
+  @media (max-width: 600px) {
+    .time { font-size: 2.2rem; }
+    .clock-card { min-width: 200px; padding: 1.4rem; }
+    #map { height: 300px; }
+  }
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+</head>
+<body>
+
+<h1>Heure live &mdash; Paris &amp; Bangalore</h1>
+
+<div class="clocks">
+  <div class="clock-card paris">
+    <div class="city-flag">🇫🇷</div>
+    <div class="city-name">Paris, France</div>
+    <div class="time" id="time-paris">--:--:--</div>
+    <div class="date" id="date-paris"></div>
+    <div class="diff">UTC+1 / UTC+2 (été)</div>
+  </div>
+  <div class="clock-card bangalore">
+    <div class="city-flag">🇮🇳</div>
+    <div class="city-name">Bangalore, Inde</div>
+    <div class="time" id="time-blr">--:--:--</div>
+    <div class="date" id="date-blr"></div>
+    <div class="diff">UTC+5:30</div>
+  </div>
+</div>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const fmt = (tz) => {
+    const now = new Date();
+    const time = now.toLocaleTimeString('fr-FR', { timeZone: tz, hour:'2-digit', minute:'2-digit', second:'2-digit' });
+    const date = now.toLocaleDateString('fr-FR', { timeZone: tz, weekday:'long', day:'numeric', month:'long', year:'numeric' });
+    return { time, date };
+  };
+
+  function tick() {
+    const p = fmt('Europe/Paris');
+    const b = fmt('Asia/Kolkata');
+    document.getElementById('time-paris').textContent = p.time;
+    document.getElementById('date-paris').textContent = p.date;
+    document.getElementById('time-blr').textContent = b.time;
+    document.getElementById('date-blr').textContent = b.date;
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  // Map
+  const map = L.map('map', { scrollWheelZoom: false }).setView([30, 50], 3);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap &copy; CARTO',
+    maxZoom: 18
+  }).addTo(map);
+
+  const parisIcon = L.divIcon({ className:'', html:'<div style="font-size:28px;filter:drop-shadow(0 2px 4px #000)">🗼</div>', iconSize:[28,28], iconAnchor:[14,28] });
+  const blrIcon   = L.divIcon({ className:'', html:'<div style="font-size:28px;filter:drop-shadow(0 2px 4px #000)">🏛️</div>', iconSize:[28,28], iconAnchor:[14,28] });
+
+  L.marker([48.8566, 2.3522], { icon: parisIcon }).addTo(map).bindPopup('<b>Paris</b>');
+  L.marker([12.9716, 77.5946], { icon: blrIcon }).addTo(map).bindPopup('<b>Bangalore</b>');
+
+  // Line between cities
+  L.polyline([[48.8566, 2.3522],[12.9716, 77.5946]], { color:'#feca57', weight:2, dashArray:'8 6', opacity:.6 }).addTo(map);
+</script>
+</body>
+</html>
